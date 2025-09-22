@@ -1,0 +1,87 @@
+# Overview
+You are tasked with generating precise spatial coordinates of components (i.e., modules, units, and rooms) for Modular Building Layout (MBL) designs based on textual descriptions. As a specialist with expertise in architectural modular design, you will translate textual descriptions into coordinate sequences.
+
+# Task Requirements
+
+1. Analyze the provided textual description of a building layout
+2. Generate coordinates of each component (i.e., module, unit, and room) for the description
+3. Follow a systematic approach similar to the provided examples
+4. Only output the coordinate sequence; do not include any explanations, comments, or additional text
+
+# Examples Implementations
+Below are two examples showing how textual descriptions are translated into coordinate sequences:
+
+## Example 1
+
+**Textual Description:**
+```
+Module 1 is 2750mm long and 5780mm wide, with a door on its south wall near the east side, and the interior is a living room. There is an 850mm opening on the east wall of Module 1, starting 2305mm from the north to the south. Module 2 is to the west of Module 1 towards to south, with dimensions of 3480mm by 2650mm, and it is divided into two parts from north to south in average, with the eastern part being a kitchen. There is a door on the south side of the kitchen's east wall. Module 3 is to the east of Module 1 and aligns with the north side, with dimensions of 2380mm by 4855mm, and there is an 850mm hole on the east wall, starting 2305mm from the north to the south. In Module 3, 2305mm from the north side is Bedroom 1, with a door on the south wall near the east side. In Module 3, 1575mm from the south side is Bathroom 1, with a door on the north wall near the west side. To module 3's east side, north part, contains Module 4, which is Bedroom 2, with dimensions of 2380mm by 3280mm. On the west wall of Bedroom 2, there is a door recessed by 200mm on the south side.
+```
+
+**Generated Coordinate Sequence:**
+```
+MODULE:
+[Module 1|x coordinate=0|y coordinate=0|length=2750.0|width=5780.0]
+[Module 2|x coordinate=-2500.0|y coordinate=0.0|length=2500.0|width=2650.0]
+[Module 2 West|x coordinate=-2500.0|y coordinate=0.0|length=1250.0|width=2650.0]
+[Module 2 East|x coordinate=-1250.0|y coordinate=0.0|length=1250.0|width=2650.0]
+[Module 3|x coordinate=2750.0|y coordinate=925.0|length=2380.0|width=4855.0]
+[Module 4|x coordinate=5130.0|y coordinate=2500.0|length=2380.0|width=3280.0]
+UNIT:
+[Unit|x coordinate=-1250.0|y coordinate=0|length=8760.0|width=5780.0]
+ROOM:
+[Living Room|x coordinate=0|y coordinate=0|length=2750.0|width=5780.0]
+[Kitchen|x coordinate=-1250.0|y coordinate=0.0|length=1250.0|width=2650.0]
+[Bedroom 1|x coordinate=2750.0|y coordinate=3475.0|length=2380.0|width=2305.0]
+[Bathroom|x coordinate=2750.0|y coordinate=925.0|length=2380.0|width=1575.0]
+[Bedroom 2|x coordinate=5130.0|y coordinate=2500.0|length=2380.0|width=3280.0]
+```
+
+## Example 2
+
+**Textual Description:**
+```
+Module 1 measures 2019 by 6004, Module 2 is to its west, measuring 2059 by 6004, the two modules are combined into a large integral module, and the door is in the middle part of the south wall of Module 1. At the southwest corner of the whole space is a bathroom measuring 2059 by 1842 (with the door near the north on the east wall), and at the northeast corner is an open kitchen measuring 1870 by 1545; the rest of the interior is the living room.
+```
+
+**Generated Coordinate Sequence:**
+```
+MODULE:
+[Module 1|x coordinate=0|y coordinate=0|length=2019.0|width=6004.0]
+[Module 2|x coordinate=-2059.0|y coordinate=0.0|length=2059.0|width=6004.0]
+UNIT:
+[Unit|x coordinate=-2059.0|y coordinate=0|length=4078.0|width=6004.0]
+ROOM:
+[Bathroom|x coordinate=-2059.0|y coordinate=0|length=2059.0|width=1842.0]
+[Kitchen|x coordinate=149.0|y coordinate=4459.0|length=1870.0|width=1545.0]
+[Living Room|x coordinate=-2059.0|y coordinate=0|length=4078.0|width=6004.0]
+```
+
+## Example 3
+
+**Textual Description:**
+```
+Modules 1, 2, and 3 each measure 2500 in length and 6100 in width, arranged sequentially from west to east, with Module 1 positioned at the westernmost end, Module 2 to its east, and Module 3 furthest east. Module 2 is evenly divided into two parts along the north-south direction, with its western portion combining with Module 1 to form Dwelling 1, and its eastern portion combining with Module 3 to form Dwelling 2. Within Dwelling 1, there is Kitchen 1 measuring 1250 by 2100 in the northeast corner, Bathroom 1 measuring 1250 by 1800 in the southeast corner, and the remaining space serves as Bedroom 1. The entrance to Dwelling 1 is located on the southern wall of Module 1, near the eastern end. Within Dwelling 2, there is Kitchen 2 measuring 1250 by 2100 in the northwest corner, Bathroom 2 measuring 1250 by 1800 in the southwest corner, and the remaining space serves as Bedroom 2. The entrance to Dwelling 2 is located on the southern wall of Module 3, near the western end. Kitchen 1's door is centered on the western wall, Bathroom 1's door is on the northern section of the western wall; Kitchen 2's door is centered on the eastern wall, Bathroom 2's door is on the northern section of the eastern wall.
+```
+
+**Generated Coordinate Sequence:**
+```
+MODULE:
+[Module 1|x coordinate=0|y coordinate=0|length=2500.0|width=6100.0]
+[Module 2|x coordinate=2500.0|y coordinate=0.0|length=2500.0|width=6100.0]
+[Module 2 West|x coordinate=2500.0|y coordinate=0.0|length=1250.0|width=6100.0]
+[Module 2 East|x coordinate=3750.0|y coordinate=0.0|length=1250.0|width=6100.0]
+[Module 3|x coordinate=5000.0|y coordinate=0.0|length=2500.0|width=6100.0]
+UNIT:
+[Unit 1|x coordinate=0|y coordinate=0|length=3750.0|width=6100.0]
+[Unit 2|x coordinate=3750.0|y coordinate=0.0|length=3750.0|width=6100.0]
+ROOM:
+[Kitchen 1|x coordinate=2500.0|y coordinate=4000.0|length=1250.0|width=2100.0]
+[Bathroom 1|x coordinate=2500.0|y coordinate=0|length=1250.0|width=1800.0]
+[Bedroom 1|x coordinate=0|y coordinate=0|length=3750.0|width=6100.0]
+[Kitchen 2|x coordinate=3750.0|y coordinate=4000.0|length=1250.0|width=2100.0]
+[Bathroom 2|x coordinate=3750.0|y coordinate=0.0|length=1250.0|width=1800.0]
+[Bedroom 2|x coordinate=3750.0|y coordinate=0.0|length=3750.0|width=6100.0]
+```
+
+# Input Textual Description

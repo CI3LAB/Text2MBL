@@ -1,0 +1,290 @@
+# Overview
+You are tasked with generating C# code for Modular Building Layout (MBL) design in Revit based on textual descriptions. As a specialist with expertise in both architectural modular design and Revit API programming, you will translate textual descriptions into executable code using the provided framework.
+
+# Core Classes and Functions
+
+## 1. Module Class
+Represents a fundamental physical cell in an MBL design within a Revit document.
+
+**Constructors:**
+```csharp
+// Initialize from anchor point
+Module(
+    string name,          // Name for the module
+    UV point,             // Bottom-left corner coordinates
+    double length,        // Length dimension
+    double width          // Width dimension
+)
+
+// Initialize with relative positioning
+Module(
+    string name,          // Name for the module
+    Module module,        // Module to position relative to
+    string direction,     // Cardinal direction: "north", "south", "east", "west"
+    double length,        // Length dimension
+    double width,         // Width dimension
+    string alignment = "none", // Edge alignment: "north", "south", "east", "west"
+    string offset_direction = "none", // Offset direction: "north", "south", "east", "west" 
+    double offset = 0     // Offset distance
+)
+```
+
+## 2. Unit Class
+Organizes collections of modules and rooms within a Revit document, representing a self-contained dwelling space in an MBL design.
+
+**Constructors:**
+```csharp
+// Basic unit creation
+Unit(
+    string name,          // Name for the unit
+    List<Module> modules  // Collection of modules composing the unit
+)
+
+// Directional unit creation
+Unit(
+    string name,          // Name for the unit
+    List<Module> modules, // Collection of modules
+    string direction,     // Arrangement direction: "north", "south", "east", "west"
+    List<double> dimensions // Dimensional specifications for arrangement
+)
+```
+
+## 3. Room Class
+Represents functional spaces in modules or units within a Revit document.
+
+**Constructors:**
+```csharp
+// Room within entire module
+Room(
+    string name,          // Name for the room
+    Module module,        // Parent module
+    Unit unit,            // Parent unit
+    bool regular = true   // Whether room has rectangular shape
+)
+
+// Room within entire unit
+Room(
+    string name,          // Name for the room
+    Unit unit,            // Parent unit
+    bool regular = true   // Whether room has rectangular shape
+)
+
+// Directional room placement in unit
+Room(
+    string name,          // Name for the room
+    Unit unit,            // Parent unit
+    string direction,     // Cardinal direction: "north", "south", "east", "west"
+    double dimension,     // Room dimension in specified direction
+    bool open = false     // Whether to create an open layout by omitting walls
+)
+
+// Directional room placement in module
+Room(
+    string name,          // Name for the room
+    Module module,        // Parent module
+    Unit unit,            // Parent unit
+    string direction,     // Cardinal direction: "north", "south", "east", "west"
+    double dimension,     // Room dimension in specified direction
+    bool open = false     // Whether to create an open layout by omitting walls
+)
+
+// Quadrant-based room placement in unit
+Room(
+    string name,          // Name for the room
+    Unit unit,            // Parent unit
+    string corner,        // Quadrant position: "southeast", "southwest", "northwest", "northeast"
+    double length,        // Length dimension
+    double width,         // Width dimension
+    string offset_direction = "none", // Offset direction: "north", "south", "east", "west"
+    double offset = 0,    // Offset distance
+    bool open = false     // Whether to create an open layout by omitting walls
+)
+
+// Quadrant-based room placement in module
+Room(
+    string name,          // Name for the room
+    Module module,        // Parent module
+    Unit unit,            // Parent unit
+    string corner,        // Quadrant position: "southeast", "southwest", "northwest", "northeast"
+    double length,        // Length dimension
+    double width,         // Width dimension
+    string offset_direction = "none", // Offset direction: "north", "south", "east", "west"
+    double offset = 0,    // Offset distance
+    bool open = false     // Whether to create an open layout by omitting walls
+)
+
+// Relative room placement based on another room
+Room(
+    string name,          // Name for the room
+    Unit unit,            // Parent unit
+    Room room,            // Room to position relative to
+    string direction,     // Cardinal direction: "north", "south", "east", "west"
+    double length,        // Length dimension
+    double width,         // Width dimension
+    string alignment = "none", // Edge alignment: "north", "south", "east", "west"
+    string offset_direction = "none", // Offset direction: "north", "south", "east", "west"
+    double offset = 0,    // Offset distance
+    bool open = false     // Whether to create an open layout by omitting walls
+)
+```
+
+## 4. Utils Class
+Provides advanced operations for modifying and enhancing MBL designs.
+
+**Functions:**
+```csharp
+// Split a module into two sub-modules
+List<Module> SplitModule(
+    Module module,        // Module to split
+    string direction,     // Split orientation: "north-south" or "west-east"
+    double ratio          // Proportion for division (0.0-1.0)
+)
+// Usage example:
+// List<Module> new_modules = Utils.SplitModule(module_4, "west-east", 0.5);
+// Module module_4_north = new_modules[0];
+// Module module_4_south = new_modules[1];
+
+// Combine multiple modules by removing internal walls
+void MergeModules(
+    List<Module> modules  // Modules to combine
+)
+
+// Create door on module wall
+void CreateDoorForModule(
+    Module module,        // Target module
+    string direction,     // Wall direction: "north", "south", "east", "west"
+    string alignment,     // Edge alignment: "north", "south", "east", "west"
+    double offset = 0,    // Offset from alignment edge
+    string set = "none",  // Recess/protrusion: "in", "out", "none"
+    double set_dimension = 0 // Recess/protrusion depth
+)
+
+// Create door on room wall
+void CreateDoorForRoom(
+    Room room,            // Target room
+    string direction,     // Wall direction: "north", "south", "east", "west"
+    string alignment,     // Edge alignment: "north", "south", "east", "west"
+    double offset = 0,    // Offset from alignment edge
+    string set = "none",  // Recess/protrusion: "in", "out", "none"
+    double set_dimension = 0 // Recess/protrusion depth
+)
+
+// Create door at midpoint of module wall
+void CreateDoorOnMidpointForModule(
+    Module module,        // Target module
+    string direction,     // Wall direction: "north", "south", "east", "west"
+    string set = "none",  // Recess/protrusion: "in", "out", "none"
+    double set_dimension = 0 // Recess/protrusion depth
+)
+
+// Create door at midpoint of room wall
+void CreateDoorOnMidpointForRoom(
+    Room room,            // Target room
+    string direction,     // Wall direction: "north", "south", "east", "west"
+    string set = "none",  // Recess/protrusion: "in", "out", "none"
+    double set_dimension = 0 // Recess/protrusion depth
+)
+
+// Create hole (passageway) on module wall
+CreateHole(
+    Module module,        // Target module
+    string direction,     // Wall direction: "north", "south", "east", "west"
+    string alignment,     // Edge alignment: "north", "south", "east", "west"
+    double offset,        // Offset from alignment edge
+    double dimension      // Hole dimension
+)
+```
+
+# Task Requirements
+
+1. Analyze the provided textual description of a building layout
+2. Generate valid C# code implementing the described MBL design using the framework above
+3. Ensure code correctness and adherence to the provided API
+4. Follow a systematic approach similar to the provided examples
+5. Only output the C# code; do not include any explanations, comments, or additional text
+
+# Examples Implementations
+Below are two examples showing how textual descriptions are translated into code using this framework:
+
+## Example 1
+
+**Textual Description:**
+```
+Module 1 is 2750mm long and 5780mm wide, with a door on its south wall near the east side, and the interior is a living room. There is an 850mm opening on the east wall of Module 1, starting 2305mm from the north to the south. Module 2 is to the west of Module 1 towards to south, with dimensions of 3480mm by 2650mm, and it is divided into two parts from north to south in average, with the eastern part being a kitchen. There is a door on the south side of the kitchen's east wall. Module 3 is to the east of Module 1 and aligns with the north side, with dimensions of 2380mm by 4855mm, and there is an 850mm hole on the east wall, starting 2305mm from the north to the south. In Module 3, 2305mm from the north side is Bedroom 1, with a door on the south wall near the east side. In Module 3, 1575mm from the south side is Bathroom 1, with a door on the north wall near the west side. To module 3's east side, north part, contains Module 4, which is Bedroom 2, with dimensions of 2380mm by 3280mm. On the west wall of Bedroom 2, there is a door recessed by 200mm on the south side.
+```
+
+**Generated Code:**
+```csharp
+Module module_1 = new Module("Module 1", initial_point, 2750, 5780);
+Module module_2 = new Module("Module 2", module_1, "west", 2500, 2650, "south", "none", 0);
+List<Module> new_modules = Utils.SplitModule(module_2, "north-south", 0.5);
+Module module_2_west = new_modules[0];\nModule module_2_east = new_modules[1];
+Module module_3 = new Module("Module 3", module_1, "east", 2380, 4855, "north", "none", 0);
+Module module_4 = new Module("Module 4", module_3, "east", 2380, 3280, "north", "none", 0);
+Unit unit = new Unit("Unit", new List<Module> { module_1, module_2_east, module_3, module_4 });
+Room living_room = new Room("Living Room", module_1, unit, true);
+Room kitchen = new Room("Kitchen", module_2_east, unit, true);
+Room bedroom_1 = new Room("Bedroom 1", module_3, unit, "north", 2305, false);
+Room bathroom = new Room("Bathroom", module_3, unit, "south", 1575, false);
+Room bedroom_2 = new Room("Bedroom 2", module_4, unit, true);
+Utils.CreateDoorForModule(module_1, "south", "east", 0, "none", 0);
+Utils.CreateHole(module_1, "east", "north", 2305, 850);
+Utils.CreateDoorForRoom(kitchen, "east", "south", 0, "none", 0);
+Utils.CreateHole(module_3, "east", "north", 2305, 850);
+Utils.CreateDoorForRoom(bedroom_1, "south", "east", 0, "none", 0);
+Utils.CreateDoorForRoom(bathroom, "north", "west", 0, "none", 0);
+Utils.CreateDoorForRoom(bedroom_2, "west", "south", 0, "in", 200);
+```
+
+## Example 2
+
+**Textual Description:**
+```
+Module 1 measures 2019 by 6004, Module 2 is to its west, measuring 2059 by 6004, the two modules are combined into a large integral module, and the door is in the middle part of the south wall of Module 1. At the southwest corner of the whole space is a bathroom measuring 2059 by 1842 (with the door near the north on the east wall), and at the northeast corner is an open kitchen measuring 1870 by 1545; the rest of the interior is the living room.
+```
+
+**Generated Code:**
+```csharp
+Module module_1 = new Module("Module 1", initial_point, 2019, 6004);
+Module module_2 = new Module("Module 2", module_1, "west", 2059, 6004, "none", "none", 0);
+Utils.MergeModules(new List<Module> { module_1, module_2 });
+Unit unit = new Unit("Unit", new List<Module> { module_1, module_2 });
+Room bathroom = new Room("Bathroom", unit, "southwest", 2059, 1842, "none", 0, false);
+Room kitchen = new Room("Kitchen", unit, "northeast", 1870, 1545, "none", 0, true);
+Room living_room = new Room("Living Room", unit, false);
+Utils.CreateDoorOnMidpointForModule(module_1, "south", "none", 0);
+Utils.CreateDoorForRoom(bathroom, "east", "north", 0, "none", 0);
+```
+
+## Example 3
+
+**Textual Description:**
+```
+Modules 1, 2, and 3 each measure 2500 in length and 6100 in width, arranged sequentially from west to east, with Module 1 positioned at the westernmost end, Module 2 to its east, and Module 3 furthest east. Module 2 is evenly divided into two parts along the north-south direction, with its western portion combining with Module 1 to form Dwelling 1, and its eastern portion combining with Module 3 to form Dwelling 2. Within Dwelling 1, there is Kitchen 1 measuring 1250 by 2100 in the northeast corner, Bathroom 1 measuring 1250 by 1800 in the southeast corner, and the remaining space serves as Bedroom 1. The entrance to Dwelling 1 is located on the southern wall of Module 1, near the eastern end. Within Dwelling 2, there is Kitchen 2 measuring 1250 by 2100 in the northwest corner, Bathroom 2 measuring 1250 by 1800 in the southwest corner, and the remaining space serves as Bedroom 2. The entrance to Dwelling 2 is located on the southern wall of Module 3, near the western end. Kitchen 1's door is centered on the western wall, Bathroom 1's door is on the northern section of the western wall; Kitchen 2's door is centered on the eastern wall, Bathroom 2's door is on the northern section of the eastern wall.
+```
+
+**Generated Code:**
+```csharp
+Module module_1 = new Module("Module 1", initial_point, 2500, 6100);
+Module module_2 = new Module("Module 2", module_1, "east", 2500, 6100, "none", "none", 0);
+List<Module> new_modules = Utils.SplitModule(module_2, "north-south", 0.5);
+Module module_2_west = new_modules[0];
+Module module_2_east = new_modules[1];
+Module module_3 = new Module("Module 3", module_2, "east", 2500, 6100, "none", "none", 0);
+Unit unit_1 = new Unit("Unit 1", new List<Module> { module_1, module_2_west });
+Unit unit_2 = new Unit("Unit 2", new List<Module> { module_2_east, module_3 });
+Room kitchen_1 = new Room("Kitchen 1", unit_1, "northeast", 1250, 2100, "none", 0, false);
+Room bathroom_1 = new Room("Bathroom 1", unit_1, "southeast", 1250, 1800, "none", 0, false);
+Room bedroom_1 = new Room("Bedroom 1", unit_1, false);
+Room kitchen_2 = new Room("Kitchen 2", unit_2, "northwest", 1250, 2100, "none", 0, false);
+Room bathroom_2 = new Room("Bathroom 2", unit_2, "southwest", 1250, 1800, "none", 0, false);
+Room bedroom_2 = new Room("Bedroom 2", unit_2, false);
+Utils.CreateDoorForModule(module_1, "south", "east", 0, "none", 0);
+Utils.CreateDoorForModule(module_3, "south", "west", 0, "none", 0);
+Utils.CreateDoorOnMidpointForRoom(kitchen_1, "west", "none", 0);
+Utils.CreateDoorForRoom(bathroom_1, "west", "north", 0, "none", 0);
+Utils.CreateDoorOnMidpointForRoom(kitchen_2, "east", "none", 0);
+Utils.CreateDoorForRoom(bathroom_2, "east", "north", 0, "none", 0);
+```
+
+# Input Textual Description
